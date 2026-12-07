@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "Codomax Student Management REST API",
+    "_postman_id": "9f6b5a90-2b8a-4e20-b6f0-202612070001",
+    "description": "Postman collection for testing Week 3 Node.js + Express + MySQL Student Management REST API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Database is connected', function () { pm.expect(pm.response.json().database).to.eql('connected'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Register Student (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+              "const json = pm.response.json();",
+              "pm.test('Student returned with ID', function () { pm.expect(json.data.id).to.be.a('number'); });",
+              "pm.collectionVariables.set('studentId', json.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNumber\": \"CS2026099\",\n  \"fullName\": \"Kavya Natarajan\",\n  \"email\": \"kavya.n@college.edu\",\n  \"phone\": \"9876501234\",\n  \"department\": \"Computer Science\",\n  \"semester\": 5,\n  \"cgpa\": 9.05,\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["students"]
+        }
+      }
+    },
+    {
+      "name": "3. Retrieve All Students (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returns array of students', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": ["{{baseUrl}}"],
+          "path": ["students"]
+        }
+      }
+    },
+    {
+      "name": "4. Search Students (GET ?search=)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?search=Kavya",
+          "host": ["{{baseUrl}}"],
+          "path": ["students"],
+          "query": [
+            {
+              "key": "search",
+              "value": "Kavya"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Retrieve Student By ID (GET /:id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Matches studentId', function () { pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('studentId'))); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["students", "{{studentId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Update Student (PUT /:id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Semester updated to 6', function () { pm.expect(pm.response.json().data.semester).to.eql(6); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rollNumber\": \"CS2026099\",\n  \"fullName\": \"Kavya Natarajan\",\n  \"email\": \"kavya.n@college.edu\",\n  \"phone\": \"9876501234\",\n  \"department\": \"Computer Science\",\n  \"semester\": 6,\n  \"cgpa\": 9.18,\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["students", "{{studentId}}"]
+        }
+      }
+    },
+    {
+      "name": "7. Delete Student (DELETE /:id)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Success true', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["students", "{{studentId}}"]
+        }
+      }
+    }
+  ]
+}
